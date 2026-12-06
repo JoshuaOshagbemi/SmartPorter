@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - SmartPorter</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #031346;
+            /* SmartPorter Deep Navy */
+            --primary-light: #0a2472;
+            --accent: #0558fe;
+            /* SmartPorter Electric Blue (from logo) */
+            --accent-hover: #0044cc;
+            --bg-color: #f8fafc;
+            --surface-color: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+
+            /* Status Colors */
+            --status-pending: #ef4444;
+            /* Red */
+            --status-pending-bg: #fee2e2;
+            --status-progress: #f59e0b;
+            /* Amber */
+            --status-progress-bg: #fef3c7;
+            --status-fixed: #10b981;
+            /* Emerald */
+            --status-fixed-bg: #d1fae5;
+
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Top Navbar */
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            color: var(--text-main);
+            padding: 12px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .navbar-brand img {
+            height: 36px;
+            width: auto;
+            object-fit: contain;
+            background-color: transparent;
+        }
+
+        .brand-text span {
+            color: var(--accent);
+        }
+
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-badge {
+            background-color: rgba(0, 0, 0, 0.04);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        .user-avatar {
+            width: 10px;
+            height: 10px;
+            background-color: var(--status-fixed);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .logout-btn {
+            background-color: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 6px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .logout-btn:hover {
+            background-color: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* Responsive Navbar adjustments */
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 12px 16px;
+            }
+
+            .brand-text span {
+                display: none;
+            }
+
+            .navbar-user {
+                gap: 10px;
+            }
+
+            .user-badge {
+                padding: 6px 10px;
+                font-size: 12.5px;
+            }
+
+            #studentIdDisplay {
+                max-width: 100px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .logout-btn {
+                padding: 6px 10px;
+                font-size: 13px;
+            }
+        }
+
+        /* Main Portal Layout */
+        .portal-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1.1fr 1.9fr;
+            gap: 30px;
+            flex-grow: 1;
+        }
+
+        @media (max-width: 900px) {
+            .portal-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Portal Cards */
+        .portal-card {
+            background-color: var(--surface-color);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            height: fit-content;
+        }
+
+        .portal-card-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .portal-card-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        /* Forms Styling */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-main);
+        }
+
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 15px;
+            color: var(--text-main);
+            background-color: var(--bg-color);
+            transition: var(--transition);
+        }
+
+        input[type="text"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(5, 88, 254, 0.15);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        /* Custom File Upload Styling */
+        .file-upload-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .file-upload-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background-color: var(--bg-color);
+            border: 1.5px dashed var(--border-color);
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .file-upload-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background-color: rgba(5, 88, 254, 0.04);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-preview {
+            display: none;
+            margin-top: 10px;
+            position: relative;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            max-height: 150px;
+        }
+
+        .file-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .remove-file {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: rgba(0, 0, 0, 0.6);
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        /* Button styling */
+        .submit-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .submit-btn:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Error States */
+        .error-msg {
+            color: var(--status-pending);
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .input-error {
+            border-color: var(--status-pending) !important;
+            background-color: #fef2f2 !important;
+        }
+
+        /* My Requests Panel (Right side) */
+        .requests-card {
+            min-height: 500px;
+        }
+
+        .requests-header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .filter-select {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            background-color: white;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            width: auto;
+        }
+
+        .requests-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        /* Custom Scrollbar for list */
+        .requests-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .requests-list::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        .requests-list::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .requests-list::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-color);
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            stroke: var(--text-muted);
+        }
+
+        .request-item {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-shrink: 0;
+            min-height: fit-content;
+        }
+
+        .request-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background-color: var(--border-color);
+        }
+
+        .request-item.pending::before {
+            background-color: var(--status-pending);
+        }
+
+        .request-item.in-progress::before {
+            background-color: var(--status-progress);
+        }
+
+        .request-item.fixed::before {
+            background-color: var(--status-fixed);
+        }
+
+        .request-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: #cbd5e1;
+        }
+
+        .request-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .req-id {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .req-date {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .req-category {
+            font-weight: 600;
+            font-size: 15px;
+            margin-top: 2px;
+        }
+
+        .req-desc {
+            font-size: 14px;
+            color: #334155;
+            line-height: 1.5;
+            margin: 6px 0;
+            display: block;
+        }
+
+        .request-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 5px;
+        }
+
+        .req-loc {
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge.pending {
+            color: var(--status-pending);
+            background-color: var(--status-pending-bg);
+        }
+
+        .status-badge.in-progress {
+            color: var(--status-progress);
+            background-color: var(--status-progress-bg);
+        }
+
+        .status-badge.fixed {
+            color: var(--status-fixed);
+            background-color: var(--status-fixed-bg);
+        }
+
+        /* Toast feedback styling */
+        #toast {
+            visibility: hidden;
+            min-width: 300px;
+            background-color: #1e293b;
+            color: #fff;
+            text-align: center;
+            border-radius: var(--radius-md);
+            padding: 16px 24px;
+            position: fixed;
+            z-index: 1000;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: 600;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            transition: opacity 0.4s, bottom 0.4s, transform 0.4s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 50px;
+            transform: translateX(-50%) translateY(-10px);
+        }
+
+        #toast svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--status-fixed);
+        }
+
+        /* Modal Details Dialog */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+
+        .modal.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background-color: var(--surface-color);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 550px;
+            max-height: 90vh;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.open .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .close-modal {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            line-height: 1;
+            opacity: 0.8;
+            transition: var(--transition);
+        }
+
+        .close-modal:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .modal-body {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .detail-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .detail-val {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .detail-desc {
+            font-size: 15px;
+            color: #334155;
+            line-height: 1.6;
+            background-color: var(--bg-color);
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border-color);
+        }
+
+        .detail-img-wrapper {
+            margin-top: 10px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1.5px solid var(--border-color);
+            max-height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f1f5f9;
+        }
+
+        .detail-img-wrapper img {
+            max-width: 100%;
+            max-height: 220px;
+            object-fit: contain;
+        }
+
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            margin: 20px 0 10px 0;
+            padding: 0 10px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 10px;
+            right: 10px;
+            height: 4px;
+            background-color: var(--border-color);
+            z-index: 1;
+        }
+
+        .timeline-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            z-index: 2;
+        }
+
+        .step-indicator {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: var(--border-color);
+            border: 4px solid var(--surface-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--text-muted);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .timeline-step.active .step-indicator {
+            background-color: var(--primary);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .timeline-step.fixed-active .step-indicator {
+            background-color: var(--status-fixed);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .step-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .timeline-step.active .step-label {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .timeline-step.fixed-active .step-label {
+            color: var(--status-fixed);
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <a href="index.html" class="navbar-brand">
+            <img src="logo.png" alt="SmartPorter">
+        </a>
+        <div class="navbar-user">
+            <div class="user-badge">
+                <span class="user-avatar"></span>
+                <span id="studentIdDisplay">AUST/UG/2026/001</span>
+            </div>
+            <a href="index.html" class="logout-btn">Back to Home</a>
+        </div>
+    </nav>
+
+    <!-- Main Workspace -->
+    <div class="portal-container">
+
+        <!-- Left Side: Request Submission Form -->
+        <div class="portal-card">
+            <div class="portal-card-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+                New Request
+            </div>
+            <div class="portal-card-subtitle">
+                Fill out the details below to report a maintenance issue on campus.
+            </div>
+
+            <form id="maintenanceForm" novalidate>
+                <div class="form-group">
+                    <label for="category">Issue Category *</label>
+                    <select id="category" name="category" required>
+                        <option value="" disabled selected>Select a category...</option>
+                        <option value="electrical">Electrical (Lights, AC, Sockets, Projectors)</option>
+                        <option value="plumbing">Plumbing & Water (Leaks, Pipes, Water flow)</option>
+                        <option value="structural">Carpentry & Structural (Chairs, Doors, Locks)</option>
+                        <option value="other">Other Campus Facilities</option>
+                    </select>
+                    <div class="error-msg" id="categoryError">Please select an issue category.</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Specific Location *</label>
+                    <input type="text" id="location" name="location"
+                        placeholder="e.g., Block B Hostel, Room 104 or Lecture Hall A" required>
+                    <div class="error-msg" id="locationError">Please enter the specific location of the issue.</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Issue Description *</label>
+                    <textarea id="description" name="description"
+                        placeholder="Explain the problem in detail (e.g. Socket is sparky and needs immediate attention)..."
+                        required></textarea>
+                    <div class="error-msg" id="descriptionError">Please provide a detailed description.</div>
+                </div>
+
+                <div class="form-group file-upload-wrapper">
+                    <label>Upload Image Reference (Optional)</label>
+                    <label for="photo" class="file-upload-btn" id="uploadBtnLabel">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                            <circle cx="9" cy="9" r="2" />
+                            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                        </svg>
+                        Choose Photo or Capture
+                    </label>
+                    <input type="file" id="photo" name="photo" accept="image/*">
+                    <div class="file-preview" id="filePreview">
+                        <img id="previewImage" src="" alt="Selected Preview">
+                        <button type="button" class="remove-file" id="removeFileBtn">&times;</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">Submit Request</button>
+            </form>
+        </div>
+
+        <!-- Right Side: Request History & Tracker -->
+        <div class="portal-card requests-card">
+            <div class="requests-header-actions">
+                <div>
+                    <div class="portal-card-title">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            style="color: var(--accent);">
+                            <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                            <path d="M9 17h6" />
+                            <path d="M9 12h6" />
+                            <path d="M9 7h6" />
+                        </svg>
+                        My Requests
+                    </div>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Track status updates of your
+                        submitted reports</p>
+                </div>
+                <select class="filter-select" id="statusFilter">
+                    <option value="all">All Requests</option>
+                    <option value="pending">Pending</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="fixed">Fixed</option>
+                </select>
+            </div>
+
+            <!-- List of student requests -->
+            <div class="requests-list" id="requestsContainer">
+                <!-- Dynamic Request list items go here -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Request Details Modal -->
+    <div class="modal" id="detailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title" id="modalRequestID">REQ-0000</span>
+                <button class="close-modal" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Status Timeline -->
+                <div class="timeline" id="modalTimeline">
+                    <div class="timeline-step" id="stepPending">
+                        <div class="step-indicator">1</div>
+                        <span class="step-label">Submitted</span>
+                    </div>
+                    <div class="timeline-step" id="stepProgress">
+                        <div class="step-indicator">2</div>
+                        <span class="step-label">In Progress</span>
+                    </div>
+                    <div class="timeline-step" id="stepFixed">
+                        <div class="step-indicator">3</div>
+                        <span class="step-label">Resolved</span>
+                    </div>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Issue Category</span>
+                    <span class="detail-val" id="modalCategory"
+                        style="text-transform: capitalize; font-weight: 600;">-</span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Location</span>
+                    <span class="detail-val" id="modalLocation">-</span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Date Submitted</span>
+                    <span class="detail-val" id="modalDate">-</span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Description</span>
+                    <p class="detail-desc" id="modalDesc">-</p>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Assigned Officer</span>
+                    <span class="detail-val" id="modalOfficer" style="font-weight: 600; color: var(--primary);">-</span>
+                </div>
+
+                <div class="detail-row" id="modalPhotoRow" style="display: none;">
+                    <span class="detail-label">Attached Photo</span>
+                    <div class="detail-img-wrapper">
+                        <img id="modalPhoto" src="" alt="Attachment">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Toast -->
+    <div id="toast">
+        <svg viewBox="0 0 24 24">
+            <path
+                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+        </svg>
+        <span id="toastMessage">Request Submitted Successfully!</span>
+    </div>
+
+    <script>
+        // Setup initial user ID from session or localStorage
+        let currentStudentId = localStorage.getItem('current_student_id') || 'AUST/UG/2026/001';
+        document.getElementById('studentIdDisplay').innerText = currentStudentId;
+
+        // Form Fields & UI elements
+        const form = document.getElementById('maintenanceForm');
+        const categoryInput = document.getElementById('category');
+        const locationInput = document.getElementById('location');
+        const descriptionInput = document.getElementById('description');
+        const photoInput = document.getElementById('photo');
+        const filePreview = document.getElementById('filePreview');
+        const previewImage = document.getElementById('previewImage');
+        const removeFileBtn = document.getElementById('removeFileBtn');
+        const uploadBtnLabel = document.getElementById('uploadBtnLabel');
+        const requestsContainer = document.getElementById('requestsContainer');
+        const statusFilter = document.getElementById('statusFilter');
+
+        // Modal elements
+        const modal = document.getElementById('detailsModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+
+        let uploadedImageDataUrl = ""; // Holds base64 encoded photo
+
+        // Default demo data loaded into local storage if empty to match requirements
+        const defaultRequests = [
+            { id: "REQ-001", studentId: "AUST/UG/2026/001", category: "electrical", location: "Lecture Hall A", description: "Faulty projector won't turn on.", status: "pending", date: "2026-06-15" },
+            { id: "REQ-002", studentId: "AUST/UG/2026/001", category: "plumbing", location: "Male Hostel Block C", description: "Leaking tap in the second-floor restroom.", status: "in-progress", date: "2026-06-16" },
+            { id: "REQ-003", studentId: "AUST/UG/2026/002", category: "structural", location: "Library Row 4", description: "Several broken chairs need replacing.", status: "pending", date: "2026-06-16" },
+            { id: "REQ-004", studentId: "AUST/UG/2026/001", category: "electrical", location: "Staff Office 205", description: "Bad wall socket, sparking when used.", status: "fixed", date: "2026-06-14" },
+            { id: "REQ-005", studentId: "AUST/UG/2026/003", category: "plumbing", location: "Cafeteria Kitchen", description: "Water supply problem, no running water.", status: "in-progress", date: "2026-06-17" }
+        ];
+
+        // Ensure requests exist in localStorage
+        if (!localStorage.getItem('maintenance_requests')) {
+            localStorage.setItem('maintenance_requests', JSON.stringify(defaultRequests));
+        }
+
+        // Handle Image Upload Selection
+        photoInput.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    uploadedImageDataUrl = event.target.result;
+                    previewImage.src = uploadedImageDataUrl;
+                    filePreview.style.display = 'block';
+                    uploadBtnLabel.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Remove Uploaded Image
+        removeFileBtn.addEventListener('click', function () {
+            photoInput.value = "";
+            uploadedImageDataUrl = "";
+            filePreview.style.display = 'none';
+            uploadBtnLabel.style.display = 'flex';
+        });
+
+        // Fetch requests from localStorage
+        function getRequests() {
+            return JSON.parse(localStorage.getItem('maintenance_requests')) || [];
+        }
+
+        // Render request history panel
+        function renderRequests() {
+            const requests = getRequests();
+            const filter = statusFilter.value;
+
+            // Filter by current student and selected status
+            let filtered = requests.filter(req => req.studentId === currentStudentId);
+            if (filter !== 'all') {
+                filtered = filtered.filter(req => req.status === filter);
+            }
+
+            // Sort by ID descending (newest first)
+            filtered.sort((a, b) => b.id.localeCompare(a.id));
+
+            requestsContainer.innerHTML = "";
+
+            if (filtered.length === 0) {
+                requestsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 13h6m-3-3v6m-9 1V4a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+                        <p style="font-weight: 600;">No Requests Found</p>
+                        <p style="font-size: 13px; color: var(--text-muted);">Submit a request using the form on the left.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(req => {
+                const item = document.createElement('div');
+                item.className = `request-item ${req.status}`;
+                item.onclick = () => openDetailsModal(req.id);
+
+                const niceStatus = req.status.replace('-', ' ');
+
+                item.innerHTML = `
+                    <div class="request-meta">
+                        <span class="req-id">${req.id}</span>
+                        <span class="req-date">${req.date}</span>
+                    </div>
+                    <div class="req-category">${capitalize(req.category)}</div>
+                    <div class="req-desc">${req.description}</div>
+                    <div class="request-footer">
+                        <span class="req-loc">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                            ${req.location}
+                        </span>
+                        <span class="status-badge ${req.status}">${niceStatus}</span>
+                    </div>
+                `;
+                requestsContainer.appendChild(item);
+            });
+        }
+
+        // Capitalize words
+        function capitalize(str) {
+            return str.replace(/\b\w/g, c => c.toUpperCase());
+        }
+
+        // Form Submission Logic
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            let isValid = true;
+
+            // Clear errors
+            document.querySelectorAll('.error-msg').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('input, select, textarea').forEach(el => el.classList.remove('input-error'));
+
+            // Check validations
+            if (!categoryInput.value) {
+                document.getElementById('categoryError').style.display = 'block';
+                categoryInput.classList.add('input-error');
+                isValid = false;
+            }
+
+            if (!locationInput.value.trim()) {
+                document.getElementById('locationError').style.display = 'block';
+                locationInput.classList.add('input-error');
+                isValid = false;
+            }
+
+            if (!descriptionInput.value.trim()) {
+                document.getElementById('descriptionError').style.display = 'block';
+                descriptionInput.classList.add('input-error');
+                isValid = false;
+            }
+
+            if (isValid) {
+                // Generate simple unique request ID
+                const requests = getRequests();
+                const nextNum = String(requests.length + 1).padStart(3, '0');
+                const reqId = `REQ-${nextNum}`;
+
+                // Get formatted date
+                const today = new Date().toISOString().split('T')[0];
+
+                const newRequest = {
+                    id: reqId,
+                    studentId: currentStudentId,
+                    category: categoryInput.value,
+                    location: locationInput.value.trim(),
+                    description: descriptionInput.value.trim(),
+                    status: 'pending',
+                    date: today,
+                    photo: uploadedImageDataUrl || null,
+                    assignedOfficer: 'Unassigned'
+                };
+
+                // Save to localStorage
+                requests.push(newRequest);
+                localStorage.setItem('maintenance_requests', JSON.stringify(requests));
+
+                // Success Toast Feedback
+                showToast("Request Submitted Successfully!");
+
+                // Reset inputs
+                form.reset();
+                uploadedImageDataUrl = "";
+                filePreview.style.display = 'none';
+                uploadBtnLabel.style.display = 'flex';
+
+                // Re-render
+                renderRequests();
+            }
+        });
+
+        // Detail Modal Dialog Logic
+        function openDetailsModal(id) {
+            const requests = getRequests();
+            const req = requests.find(r => r.id === id);
+            if (!req) return;
+
+            document.getElementById('modalRequestID').innerText = req.id;
+            document.getElementById('modalCategory').innerText = req.category;
+            document.getElementById('modalLocation').innerText = req.location;
+            document.getElementById('modalDate').innerText = req.date;
+            document.getElementById('modalDesc').innerText = req.description;
+            document.getElementById('modalOfficer').innerText = req.assignedOfficer || "Unassigned / Pending Triage";
+
+            // Set Photo Row
+            const photoRow = document.getElementById('modalPhotoRow');
+            const modalPhoto = document.getElementById('modalPhoto');
+            if (req.photo) {
+                modalPhoto.src = req.photo;
+                photoRow.style.display = 'block';
+            } else {
+                photoRow.style.display = 'none';
+            }
+
+            // Set Active timeline status class
+            const stepPending = document.getElementById('stepPending');
+            const stepProgress = document.getElementById('stepProgress');
+            const stepFixed = document.getElementById('stepFixed');
+
+            stepPending.className = "timeline-step";
+            stepProgress.className = "timeline-step";
+            stepFixed.className = "timeline-step";
+
+            if (req.status === 'pending') {
+                stepPending.className = "timeline-step active";
+            } else if (req.status === 'in-progress') {
+                stepPending.className = "timeline-step active";
+                stepProgress.className = "timeline-step active";
+            } else if (req.status === 'fixed') {
+                stepPending.className = "timeline-step active";
+                stepProgress.className = "timeline-step active";
+                stepFixed.className = "timeline-step fixed-active";
+            }
+
+            modal.classList.add('open');
+        }
+
+        // Close Modal Dialog
+        function closeModal() {
+            modal.classList.remove('open');
+        }
+
+        closeModalBtn.onclick = closeModal;
+        window.onclick = function (event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        };
+
+        // Filter event listener
+        statusFilter.addEventListener('change', renderRequests);
+
+        // Feedback toast notification helper
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toastMessage").innerText = msg;
+            toast.className = "show";
+
+            setTimeout(function () {
+                toast.className = toast.className.replace("show", "");
+            }, 3000);
+        }
+
+        // Listen for standard updates from Admin panel via storage event (in case they are open in different tabs)
+        window.addEventListener('storage', function (e) {
+            if (e.key === 'maintenance_requests') {
+                renderRequests();
+            }
+        });
+
+        // Initialize display
+        renderRequests();
+    </script>
+</body>
+
+</html>

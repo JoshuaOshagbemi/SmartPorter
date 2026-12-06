@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Maintenance Officers - SmartPorter Admin</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #031346;
+            /* SmartPorter Deep Navy */
+            --primary-light: #0a2472;
+            --accent: #0558fe;
+            /* SmartPorter Electric Blue (from logo) */
+            --accent-hover: #0044cc;
+            --bg-color: #f8fafc;
+            --surface-color: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --status-pending: #ef4444;
+            /* Red */
+            --status-pending-bg: #fee2e2;
+
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navbar */
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            color: var(--text-main);
+            padding: 12px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .navbar-brand img {
+            height: 36px;
+            width: auto;
+            object-fit: contain;
+            background: transparent;
+        }
+
+        .brand-text span {
+            color: var(--accent);
+        }
+
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-badge {
+            background-color: rgba(0, 0, 0, 0.04);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        .user-avatar {
+            width: 10px;
+            height: 10px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .back-btn {
+            background-color: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 6px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .back-btn:hover {
+            background-color: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* Responsive Navbar styling */
+        @media (max-width: 650px) {
+            .brand-text span {
+                display: none;
+            }
+
+            .user-badge {
+                padding: 6px 10px;
+                font-size: 13px;
+            }
+
+            .back-btn {
+                padding: 6px 12px;
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 580px) {
+            .navbar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+                padding: 12px 16px;
+            }
+
+            .navbar-brand {
+                justify-content: center;
+            }
+
+            .navbar-user {
+                justify-content: space-between;
+                gap: 8px;
+            }
+        }
+
+        /* Workspace Grid */
+        .workspace {
+            max-width: 1200px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1.15fr 1.85fr;
+            gap: 30px;
+            flex-grow: 1;
+        }
+
+        @media (max-width: 900px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Panel Card */
+        .panel-card {
+            background-color: var(--surface-color);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            height: fit-content;
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-subtitle {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-main);
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 15px;
+            color: var(--text-main);
+            background-color: var(--bg-color);
+            transition: var(--transition);
+            outline: none;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            border-color: var(--accent);
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(5, 88, 254, 0.15);
+        }
+
+        .submit-btn {
+            width: 100%;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .submit-btn:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Validation Error */
+        .error-msg {
+            color: var(--status-pending);
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .input-error {
+            border-color: var(--status-pending) !important;
+            background-color: #fef2f2 !important;
+        }
+
+        /* Officers Directory List */
+        .directory-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 550px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .directory-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .directory-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        .directory-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .officer-item {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .officer-item:hover {
+            transform: translateY(-1px);
+            border-color: #cbd5e1;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .officer-details {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .officer-name {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--primary);
+        }
+
+        .officer-specialty {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: capitalize;
+        }
+
+        .delete-btn {
+            background-color: transparent;
+            color: var(--status-pending);
+            border: 1px solid var(--status-pending);
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .delete-btn:hover {
+            background-color: var(--status-pending);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-color);
+        }
+
+        /* Toast Feedback */
+        #toast {
+            visibility: hidden;
+            min-width: 300px;
+            background-color: #1e293b;
+            color: #fff;
+            text-align: center;
+            border-radius: var(--radius-md);
+            padding: 16px 24px;
+            position: fixed;
+            z-index: 1000;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: 600;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            transition: opacity 0.4s, bottom 0.4s, transform 0.4s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 50px;
+            transform: translateX(-50%) translateY(-10px);
+        }
+
+        #toast svg {
+            width: 20px;
+            height: 20px;
+            fill: #10b981;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar">
+        <a href="index.html" class="navbar-brand">
+            <img src="logo.png" alt="SmartPorter">
+        </a>
+        <div class="navbar-user">
+            <div class="user-badge">
+                <span class="user-avatar"></span>
+                <span>Logged in as: <strong>Admin</strong></span>
+            </div>
+            <a href="admin.html" class="back-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12" />
+                    <polyline points="12 19 5 12 12 5" />
+                </svg>
+                Back to Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content Workspace -->
+    <div class="workspace">
+
+        <!-- Left Side: Add Officer Form -->
+        <div class="panel-card">
+            <div class="panel-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <line x1="19" y1="8" x2="19" y2="14" />
+                    <line x1="22" y1="11" x2="16" y2="11" />
+                </svg>
+                Add Officer
+            </div>
+            <div class="panel-subtitle">Register a new maintenance technician onto the system directory.</div>
+
+            <form id="officerForm" novalidate onsubmit="handleAddOfficer(event)">
+                <div class="form-group">
+                    <label for="officerName">Officer Full Name *</label>
+                    <input type="text" id="officerName" placeholder="e.g. Officer Audu" required>
+                    <div class="error-msg" id="nameError">Please enter the officer's name.</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="officerSpecialty">Department Specialty *</label>
+                    <select id="officerSpecialty" required>
+                        <option value="" disabled selected>Select department...</option>
+                        <option value="Electrical">Electrical</option>
+                        <option value="Plumbing">Plumbing</option>
+                        <option value="Structural">Structural (Carpentry / Facility)</option>
+                        <option value="General">General Maintenance</option>
+                    </select>
+                    <div class="error-msg" id="specialtyError">Please select a specialty department.</div>
+                </div>
+
+                <button type="submit" class="submit-btn">Register Officer</button>
+            </form>
+        </div>
+
+        <!-- Right Side: Officer Directory -->
+        <div class="panel-card">
+            <div class="panel-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+                Officer Directory
+            </div>
+            <div class="panel-subtitle">Current technicians active for request assignments.</div>
+
+            <div class="directory-container" id="directoryList">
+                <!-- Dynamically loaded officers -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Toast Feedback -->
+    <div id="toast">
+        <svg viewBox="0 0 24 24">
+            <path
+                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+        </svg>
+        <span id="toastMessage">Officer added successfully!</span>
+    </div>
+
+    <script>
+        const directoryList = document.getElementById('directoryList');
+        const nameInput = document.getElementById('officerName');
+        const specialtySelect = document.getElementById('officerSpecialty');
+
+        // Initial default officers list if empty
+        const defaultOfficers = [
+            { name: "Officer Audu", specialty: "Electrical" },
+            { name: "Officer Emeka", specialty: "Plumbing" },
+            { name: "Officer Ngozi", specialty: "Structural" },
+            { name: "Officer Musa", specialty: "General" }
+        ];
+
+        // Fetch officers list
+        function getOfficers() {
+            let officers = localStorage.getItem('maintenance_officers');
+            if (!officers) {
+                localStorage.setItem('maintenance_officers', JSON.stringify(defaultOfficers));
+                return defaultOfficers;
+            }
+            return JSON.parse(officers);
+        }
+
+        // Save officers list
+        function saveOfficers(list) {
+            localStorage.setItem('maintenance_officers', JSON.stringify(list));
+            // Sync status to trigger other tabs if any
+            window.dispatchEvent(new Event('storage'));
+        }
+
+        // Render Directory
+        function renderDirectory() {
+            const list = getOfficers();
+            directoryList.innerHTML = "";
+
+            if (list.length === 0) {
+                directoryList.innerHTML = `
+                    <div class="empty-state">
+                        <p style="font-weight: 600;">No Officers Registered</p>
+                        <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Use the form on the left to add your first technician.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.forEach((officer, index) => {
+                const item = document.createElement('div');
+                item.className = 'officer-item';
+                item.innerHTML = `
+                    <div class="officer-details">
+                        <span class="officer-name">${officer.name}</span>
+                        <span class="officer-specialty">${officer.specialty} Department</span>
+                    </div>
+                    <button class="delete-btn" onclick="removeOfficer(${index})">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                        Remove
+                    </button>
+                `;
+                directoryList.appendChild(item);
+            });
+        }
+
+        // Add Officer
+        function handleAddOfficer(e) {
+            e.preventDefault();
+
+            let isValid = true;
+            document.querySelectorAll('.error-msg').forEach(el => el.style.display = 'none');
+            nameInput.classList.remove('input-error');
+            specialtySelect.classList.remove('input-error');
+
+            if (!nameInput.value.trim()) {
+                document.getElementById('nameError').style.display = 'block';
+                nameInput.classList.add('input-error');
+                isValid = false;
+            }
+
+            if (!specialtySelect.value) {
+                document.getElementById('specialtyError').style.display = 'block';
+                specialtySelect.classList.add('input-error');
+                isValid = false;
+            }
+
+            if (isValid) {
+                const list = getOfficers();
+                const newOfficer = {
+                    name: nameInput.value.trim(),
+                    specialty: specialtySelect.value
+                };
+
+                // Add to list
+                list.push(newOfficer);
+                saveOfficers(list);
+
+                // Success actions
+                nameInput.value = "";
+                specialtySelect.value = "";
+                renderDirectory();
+                showToast("Officer Registered Successfully!");
+            }
+        }
+
+        // Remove Officer
+        function removeOfficer(index) {
+            const list = getOfficers();
+            const deletedName = list[index].name;
+            list.splice(index, 1);
+            saveOfficers(list);
+            renderDirectory();
+            showToast(`${deletedName} removed.`);
+        }
+
+        // Show toast notifications
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toastMessage").innerText = msg;
+            toast.className = "show";
+
+            setTimeout(function () {
+                toast.className = toast.className.replace("show", "");
+            }, 3000);
+        }
+
+        // Initialize view
+        renderDirectory();
+    </script>
+</body>
+
+</html>
